@@ -1,0 +1,15 @@
+{
+  "name": "juega-y-gana-con-dona-ana",
+  "version": "1.0.0",
+  "description": "Landing de sorteos en modo de prueba (sandbox) para 'Juega y Gana con Doña Ana'",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

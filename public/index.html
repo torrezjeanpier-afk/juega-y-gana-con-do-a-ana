@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juega y Gana con Doña Ana — Sorteo de prueba</title>
+<meta name="description" content="Landing de PRUEBA (sandbox) para validar el sistema de sorteos de Doña Ana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  :root{
+    --bg:#1A0F3D;
+    --bg-soft:#221450;
+    --card:#2A185B;
+    --card-soft:#341E6E;
+    --lime:#C9FF6B;
+    --lime-dark:#9EDB3E;
+    --ink:#FFFFFF;
+    --ink-soft:#C7BFE0;
+    --danger:#FF6B81;
+    --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input{font-family:inherit;}
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    line-height:1.1;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px;}
+  section{padding:72px 0;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'Space Grotesk',sans-serif;font-weight:600;
+    font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+    background:var(--card);color:var(--lime);
+    padding:7px 14px;border-radius:999px;
+  }
+  .section-head{max-width:620px;margin-bottom:40px;}
+  .section-head h2{font-size:clamp(26px,4vw,38px);margin:14px 0 10px;}
+  .section-head p{color:var(--ink-soft);font-size:15.5px;}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;
+    padding:15px 26px;border-radius:12px;border:none;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn-primary{background:var(--lime);color:#12102B;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(201,255,107,.25);}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn-outline{background:transparent;color:var(--lime);border:2px solid var(--lime);}
+  .btn-outline:hover{background:rgba(201,255,107,.08);}
+  .btn-block{width:100%;}
+
+  /* ===== HEADER ===== */
+  header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(26,15,61,.85);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;}
+  .brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;}
+  .brand span{color:var(--lime);}
+  .nav-links{display:flex;gap:26px;align-items:center;}
+  .nav-links a{font-size:14px;font-weight:500;color:var(--ink-soft);}
+  .nav-links a:hover{color:var(--ink);}
+  .burger{display:none;width:40px;height:40px;border-radius:10px;background:var(--card);align-items:center;justify-content:center;border:none;}
+  .burger span,.burger span::before,.burger span::after{content:"";display:block;width:18px;height:2px;background:var(--lime);position:relative;}
+  .burger span::before{position:absolute;top:-6px;}
+  .burger span::after{position:absolute;top:6px;}
+  @media(max-width:860px){
+    .nav-links{position:fixed;top:64px;left:0;right:0;background:var(--bg-soft);flex-direction:column;align-items:flex-start;padding:20px 24px;gap:16px;border-bottom:1px solid rgba(255,255,255,.08);transform:translateY(-130%);transition:transform .25s ease;}
+    .nav-links.open{transform:translateY(0);}
+    .nav-links .btn{display:none;}
+    .burger{display:flex;}
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    padding:56px 0 60px;
+    background:
+      radial-gradient(circle at 90% -10%, rgba(201,255,107,.14) 0%, transparent 45%),
+      var(--bg);
+    position:relative;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start;}
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr;}}
+  .hero h1{font-size:clamp(32px,5vw,52px);margin:16px 0 16px;}
+  .hero h1 .accent{color:var(--lime);}
+  .hero p.lead{color:var(--ink-soft);font-size:16.5px;max-width:480px;margin-bottom:26px;}
+  .hero-video{
+    background:var(--card);border:2px dashed rgba(201,255,107,.4);border-radius:var(--radius);
+    height:200px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);
+    font-weight:600;margin-bottom:24px;text-align:center;padding:20px;
+  }
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+
+  .countdown-box{
+    background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:22px;
+  }
+  .countdown-box .label{font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+  .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .countdown div{background:var(--bg);border-radius:10px;text-align:center;padding:10px 4px;}
+  .countdown strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:24px;color:var(--lime);}
+  .countdown small{font-size:9.5px;letter-spacing:1px;color:var(--ink-soft);text-transform:uppercase;}
+
+  .live-banner{
+    display:none;align-items:center;gap:10px;
+    background:var(--danger);color:#2A0A12;font-weight:700;font-size:13.5px;
+    padding:10px 14px;border-radius:10px;margin-bottom:18px;
+  }
+  .live-banner.show{display:flex;}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:#2A0A12;animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  .hero-card{
+    background:var(--card);border-radius:20px;padding:22px;position:relative;overflow:hidden;
+  }
+  .hero-card img{width:100%;height:170px;object-fit:cover;border-radius:14px;margin-bottom:16px;}
+  .hero-card h3{font-size:20px;margin-bottom:4px;}
+  .hero-card .ref-price{font-size:13px;color:var(--ink-soft);margin-bottom:16px;}
+  .progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-bottom:6px;}
+  .progress-label strong{color:var(--ink);}
+  .progress-track{background:var(--bg);border-radius:999px;height:12px;overflow:hidden;margin-bottom:14px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--lime-dark),var(--lime));width:0%;transition:width .6s ease;border-radius:999px;}
+  .hero-card-price{display:flex;align-items:center;justify-content:space-between;background:var(--bg-soft);border-radius:12px;padding:12px 14px;margin-bottom:16px;}
+  .hero-card-price strong{font-family:'Space Grotesk',sans-serif;font-size:20px;color:var(--lime);}
+
+  /* ===== COMO FUNCIONA ===== */
+  .steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+  @media(max-width:900px){.steps-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:520px){.steps-grid{grid-template-columns:1fr;}}
+  .step-card{background:var(--card);border-radius:var(--radius);padding:24px;}
+  .step-num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:var(--lime);margin-bottom:12px;}
+  .step-card h3{font-size:17px;margin-bottom:8px;}
+  .step-card p{font-size:14px;color:var(--ink-soft);}
+
+  /* ===== PROXIMOS PREMIOS ===== */
+  .premios-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  @media(max-width:860px){.premios-grid{grid-template-columns:1fr;}}
+  .premio-card{background:var(--card);border-radius:var(--radius);overflow:hidden;}
+  .premio-card img{width:100%;height:170px;object-fit:cover;}
+  .premio-card-body{padding:18px 20px;}
+  .premio-card h3{font-size:16.5px;margin-bottom:4px;}
+  .premio-card p{font-size:13.5px;color:var(--ink-soft);}
+
+  /* ===== HISTORIAL ===== */
+  .historial-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;}
+  .historial-table th,.historial-table td{padding:14px 18px;text-align:left;font-size:14px;}
+  .historial-table th{background:var(--card-soft);color:var(--lime);font-family:'Space Grotesk',sans-serif;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;}
+  .historial-table tr:not(:last-child) td{border-bottom:1px solid rgba(255,255,255,.06);}
+  .table-scroll{overflow-x:auto;}
+
+  /* ===== TESTIMONIOS ===== */
+  .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  @media(max-width:860px){.testi-grid{grid-template-columns:1fr;}}
+  .testi-card{background:var(--card);border-radius:var(--radius);padding:24px;}
+  .testi-card p{font-size:14.5px;color:var(--ink-soft);margin-bottom:16px;}
+  .testi-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;color:var(--lime);}
+
+  /* ===== BUSCADOR ===== */
+  .buscador-box{background:var(--card);border-radius:var(--radius);padding:30px;max-width:520px;}
+  .buscador-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .input{
+    flex:1;min-width:180px;background:var(--bg);border:1px solid rgba(255,255,255,.1);
+    border-radius:10px;padding:13px 14px;color:var(--ink);font-size:14.5px;
+  }
+  .input::placeholder{color:#7A72A0;}
+  #buscarResultado{margin-top:16px;font-size:14px;color:var(--ink-soft);}
+  #buscarResultado .num-chip{display:inline-block;background:var(--lime);color:#12102B;font-weight:700;border-radius:8px;padding:5px 10px;margin:4px 6px 0 0;font-family:'Space Grotesk',sans-serif;}
+
+  /* ===== FAQ ===== */
+  .faq-item{background:var(--card);border-radius:12px;margin-bottom:12px;overflow:hidden;}
+  .faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;padding:18px 20px;background:none;border:none;color:var(--ink);font-size:15px;font-weight:600;text-align:left;}
+  .faq-q .plus{color:var(--lime);font-size:20px;transition:transform .2s ease;}
+  .faq-item.open .plus{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;}
+  .faq-a p{padding:0 20px 18px;color:var(--ink-soft);font-size:14px;}
+
+  /* ===== FORMULARIO DE COMPRA ===== */
+  .comprar-section{background:var(--bg-soft);}
+  .comprar-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;}
+  @media(max-width:860px){.comprar-grid{grid-template-columns:1fr;}}
+  .form-card{background:var(--card);border-radius:var(--radius);padding:28px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:6px;}
+  .total-row{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-radius:10px;padding:14px 16px;margin:18px 0;}
+  .total-row strong{color:var(--lime);font-family:'Space Grotesk',sans-serif;font-size:18px;}
+  #compraMsg{margin-top:14px;font-size:14px;border-radius:10px;padding:12px 14px;display:none;}
+  #compraMsg.ok{display:block;background:rgba(201,255,107,.12);color:var(--lime);}
+  #compraMsg.error{display:block;background:rgba(255,107,129,.12);color:var(--danger);}
+  #compraMsg.info{display:block;background:rgba(255,255,255,.08);color:var(--ink-soft);}
+  .resumen-card{background:var(--card);border-radius:var(--radius);padding:28px;}
+  .resumen-card ul{margin-top:14px;}
+  .resumen-card li{display:flex;gap:10px;font-size:14px;color:var(--ink-soft);margin-bottom:10px;}
+  .resumen-card li::before{content:"✓";color:var(--lime);font-weight:700;}
+
+  footer{background:var(--bg);border-top:1px solid rgba(255,255,255,.08);padding:44px 0 30px;}
+  footer .brand{margin-bottom:10px;}
+  footer p{font-size:13px;color:var(--ink-soft);max-width:640px;}
+  footer .legal-tag{display:inline-block;margin-top:14px;background:var(--card);color:var(--danger);font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;}
+
+  @media(prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="brand">JyG <span>Doña Ana</span></div>
+    <nav class="nav-links" id="navLinks">
+      <a href="#comofunciona">Cómo funciona</a>
+      <a href="#premios">Próximos premios</a>
+      <a href="#historial">Ganadores</a>
+      <a href="#buscador">Buscar mi ticket</a>
+      <a href="#faq">Preguntas</a>
+      <a href="#comprar" class="btn btn-primary">Comprar ticket</a>
+    </nav>
+    <button class="burger" id="burgerBtn" aria-label="Menú"><span></span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">● Modo de prueba / sandbox</span>
+      <h1>Juega y gana un <span class="accent">departamento</span> con Doña Ana</h1>
+      <p class="lead">Participa en el <strong id="heroNombreSorteo">Sorteo de prueba #1</strong> por solo <strong id="heroPrecio">S/ 2</strong> el ticket. Todo esto es data ficticia para validar el sistema.</p>
+
+      <div class="hero-video">🎥 Video de Doña Ana aquí</div>
+
+      <div class="live-banner" id="liveBanner"><span class="live-dot"></span> Estamos EN VIVO ahora mismo — las compras se reanudan al terminar</div>
+
+      <div class="countdown-box">
+        <div class="label">Faltan para la transmisión en vivo</div>
+        <div class="countdown">
+          <div><strong id="cd-days">00</strong><small>Días</small></div>
+          <div><strong id="cd-hours">00</strong><small>Horas</small></div>
+          <div><strong id="cd-min">00</strong><small>Min</small></div>
+          <div><strong id="cd-sec">00</strong><small>Seg</small></div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#comprar" class="btn btn-primary">Comprar ticket ahora</a>
+        <a href="#comofunciona" class="btn btn-outline">Cómo funciona</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <img id="heroImg" src="" alt="Premio de prueba">
+      <h3 id="heroCardNombre">Departamento de prueba</h3>
+      <p class="ref-price" id="heroCardPremio">S/150,000 (dato ficticio)</p>
+      <div class="progress-label"><span>Avance del sorteo</span><strong id="progresoTexto">0 / 100</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="hero-card-price">
+        <span>Precio por ticket</span>
+        <strong id="precioCard">S/ 2.00</strong>
+      </div>
+      <a href="#comprar" class="btn btn-primary btn-block">Comprar ticket</a>
+    </div>
+  </div>
+</section>
+
+<section id="comofunciona">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Cómo funciona</span>
+      <h2>Participar toma 4 pasos</h2>
+      <p>Un proceso simple, pensado para que cualquiera pueda comprar su ticket desde el celular.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">01</div><h3>Elige tu sorteo</h3><p>Revisa el premio activo y cuántos tickets quieres comprar.</p></div>
+      <div class="step-card"><div class="step-num">02</div><h3>Completa tus datos</h3><p>Ingresa tu nombre y celular en el formulario de compra.</p></div>
+      <div class="step-card"><div class="step-num">03</div><h3>Paga con Yape</h3><p>Confirma tu pago simulado por Culqi Sandbox (Yape) de forma segura.</p></div>
+      <div class="step-card"><div class="step-num">04</div><h3>Recibe tus números</h3><p>Te llegan tus números asignados al instante, listos para el sorteo en vivo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="premios">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Próximos sorteos</span>
+      <h2>Más premios en camino</h2>
+      <p>Ejemplos de premios de prueba que se sortearán próximamente.</p>
+    </div>
+    <div class="premios-grid" id="premiosGrid"></div>
+  </div>
+</section>
+
+<section id="historial">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Historial</span>
+      <h2>Sorteos pasados (datos de prueba)</h2>
+      <p>Un registro de ejemplo de cómo se mostrarían los ganadores anteriores.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="historial-table">
+        <thead><tr><th>Fecha</th><th>Sorteo</th><th>Ganador</th><th>Premio</th></tr></thead>
+        <tbody id="historialBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Testimonios</span>
+      <h2>Lo que dicen los participantes</h2>
+      <p>Testimonios de prueba, solo para validar el formato de la sección.</p>
+    </div>
+    <div class="testi-grid" id="testiGrid"></div>
+  </div>
+</section>
+
+<section id="buscador">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Buscar mis tickets</span>
+      <h2>Consulta tus números por celular</h2>
+      <p>Ingresa el número de celular con el que compraste para ver tus tickets asignados.</p>
+    </div>
+    <div class="buscador-box">
+      <div class="buscador-row">
+        <input type="tel" class="input" id="buscarCelular" placeholder="Ej. 987654321">
+        <button class="btn btn-primary" id="btnBuscar">Buscar</button>
+      </div>
+      <div id="buscarResultado"></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Preguntas frecuentes</span>
+      <h2>Todo lo que debes saber</h2>
+    </div>
+    <div id="faqList" style="max-width:760px;">
+      <div class="faq-item">
+        <button class="faq-q"><span>¿Puedo comprar tickets después de la hora de cierre?</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>No. Una vez llegada la fecha y hora de cierre del sorteo, el formulario de compra deja de asignar números nuevos para ese sorteo.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>¿Cómo confirmo que mi pago se procesó?</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>Al completar tu compra verás en pantalla tus números asignados de inmediato, y en un sistema real recibirías también un mensaje de confirmación por WhatsApp.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>¿Qué hago si no tengo WhatsApp?</span><span class="plus">+</span></button>
+        <div class="faq-a"><p>No es necesario tener WhatsApp para participar: puedes comprar tus tickets desde esta página y luego consultar tus números en la sección "Buscar mis tickets" usando tu celular.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comprar" class="comprar-section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Comprar ticket</span>
+      <h2>Asegura tus números</h2>
+      <p>Completa el formulario. Si el sorteo está en vivo, no se te cobrará nada.</p>
+    </div>
+    <div class="comprar-grid">
+      <div class="form-card">
+        <form id="compraForm">
+          <div class="field">
+            <label for="f-nombre">Nombre completo</label>
+            <input class="input" id="f-nombre" type="text" required placeholder="Tu nombre">
+          </div>
+          <div class="field">
+            <label for="f-celular">Celular</label>
+            <input class="input" id="f-celular" type="tel" required placeholder="987654321">
+          </div>
+          <div class="field">
+            <label for="f-cantidad">Cantidad de tickets</label>
+            <input class="input" id="f-cantidad" type="number" min="1" value="1" required>
+          </div>
+          <div class="total-row">
+            <span>Total a pagar (Yape · sandbox)</span>
+            <strong id="totalAmount">S/ 2.00</strong>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btnComprar">Pagar con Yape (simulado)</button>
+          <div id="compraMsg"></div>
+        </form>
+      </div>
+      <div class="resumen-card">
+        <h3 id="resumenSorteo">Sorteo de prueba #1</h3>
+        <p class="ref-price" id="resumenPremio">Departamento de prueba - S/150,000</p>
+        <ul>
+          <li>Pago simulado con Culqi Sandbox (Yape)</li>
+          <li>Números correlativos asignados al instante</li>
+          <li>Sin cobro durante la transmisión en vivo</li>
+          <li>Consulta tus números cuando quieras</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand">JyG <span>Doña Ana</span></div>
+    <p>Juega y Gana con Doña Ana — ambiente de prueba (sandbox) para validar el sistema de sorteos. Ningún pago aquí es real.</p>
+    <span class="legal-tag">[PENDIENTE — reemplazar con términos y condiciones reales]</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+
+  var state = null;
+
+  function money(n){ return "S/ " + Number(n).toFixed(2); }
+  function pad(n){ return String(n).padStart(2,"0"); }
+
+  function render(estado){
+    state = estado;
+    var s = estado.sorteo;
+
+    document.getElementById("heroNombreSorteo").textContent = s.nombre;
+    document.getElementById("heroPrecio").textContent = money(s.precioTicket);
+    document.getElementById("heroImg").src = s.imagen;
+    document.getElementById("heroCardNombre").textContent = s.premio.split(" - ")[0];
+    document.getElementById("heroCardPremio").textContent = s.premio.split(" - ")[1] ? s.premio.split(" - ")[1] + " (dato ficticio)" : s.premio;
+    document.getElementById("precioCard").textContent = money(s.precioTicket);
+    document.getElementById("resumenSorteo").textContent = s.nombre;
+    document.getElementById("resumenPremio").textContent = s.premio;
+
+    var pct = Math.min(100, Math.round((s.vendidos / s.metaTickets) * 100));
+    document.getElementById("progresoTexto").textContent = s.vendidos + " / " + s.metaTickets;
+    document.getElementById("progressFill").style.width = pct + "%";
+
+    var liveBanner = document.getElementById("liveBanner");
+    var btnComprar = document.getElementById("btnComprar");
+    if(estado.ventanaBloqueo){
+      liveBanner.classList.add("show");
+      btnComprar.textContent = "Sorteo en vivo — compras pausadas";
+      btnComprar.disabled = true;
+    } else {
+      liveBanner.classList.remove("show");
+      btnComprar.textContent = "Pagar con Yape (simulado)";
+      btnComprar.disabled = false;
+    }
+
+    // Próximos premios
+    var premiosGrid = document.getElementById("premiosGrid");
+    if(premiosGrid.childElementCount === 0){
+      estado.proximosPremios.forEach(function(p){
+        var el = document.createElement("div");
+        el.className = "premio-card";
+        el.innerHTML = '<img src="'+p.imagen+'" alt="'+p.nombre+'"><div class="premio-card-body"><h3>'+p.nombre+'</h3><p>'+p.detalle+'</p></div>';
+        premiosGrid.appendChild(el);
+      });
+    }
+
+    // Historial
+    var historialBody = document.getElementById("historialBody");
+    if(historialBody.childElementCount === 0){
+      estado.historialSorteos.forEach(function(h){
+        var tr = document.createElement("tr");
+        tr.innerHTML = '<td>'+h.fecha+'</td><td>'+h.nombre+'</td><td>'+h.ganador+'</td><td>'+h.premio+'</td>';
+        historialBody.appendChild(tr);
+      });
+    }
+
+    // Testimonios
+    var testiGrid = document.getElementById("testiGrid");
+    if(testiGrid.childElementCount === 0){
+      estado.testimonios.forEach(function(t){
+        var el = document.createElement("div");
+        el.className = "testi-card";
+        el.innerHTML = '<p>"'+t.texto+'"</p><div class="testi-name">'+t.nombre+'</div>';
+        testiGrid.appendChild(el);
+      });
+    }
+
+    // Countdown a la transmisión en vivo (hoy a la hora de inicio de bloqueo, o mañana si ya pasó)
+    updateCountdownTarget(estado.ventana.inicioHoraPeru);
+  }
+
+  var countdownTarget = null;
+  function updateCountdownTarget(horaInicio){
+    var now = new Date();
+    var target = new Date(now);
+    target.setHours(horaInicio, 0, 0, 0);
+    if(target.getTime() <= now.getTime()){
+      target.setDate(target.getDate() + 1);
+    }
+    countdownTarget = target.getTime();
+  }
+
+  function tickCountdown(){
+    if(!countdownTarget) return;
+    var diff = Math.max(0, countdownTarget - Date.now());
+    var days = Math.floor(diff / 86400000);
+    var hours = Math.floor((diff % 86400000) / 3600000);
+    var mins = Math.floor((diff % 3600000) / 60000);
+    var secs = Math.floor((diff % 60000) / 1000);
+    document.getElementById("cd-days").textContent = pad(days);
+    document.getElementById("cd-hours").textContent = pad(hours);
+    document.getElementById("cd-min").textContent = pad(mins);
+    document.getElementById("cd-sec").textContent = pad(secs);
+  }
+  setInterval(tickCountdown, 1000);
+
+  function cargarEstado(){
+    fetch("/api/estado")
+      .then(function(r){ return r.json(); })
+      .then(render)
+      .catch(function(err){ console.error("No se pudo cargar el estado:", err); });
+  }
+
+  cargarEstado();
+  setInterval(cargarEstado, 4000); // polling cada pocos segundos
+
+  // ---------- Total dinámico del formulario ----------
+  var cantidadInput = document.getElementById("f-cantidad");
+  var totalAmount = document.getElementById("totalAmount");
+  function updateTotal(){
+    var precio = state ? state.sorteo.precioTicket : 2;
+    var cant = Math.max(1, parseInt(cantidadInput.value, 10) || 1);
+    totalAmount.textContent = money(precio * cant);
+  }
+  cantidadInput.addEventListener("input", updateTotal);
+
+  // ---------- Envío del formulario de compra ----------
+  var compraForm = document.getElementById("compraForm");
+  var compraMsg = document.getElementById("compraMsg");
+  compraForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var nombre = document.getElementById("f-nombre").value.trim();
+    var celular = document.getElementById("f-celular").value.trim();
+    var cantidad = parseInt(cantidadInput.value, 10);
+
+    compraMsg.className = "";
+    compraMsg.textContent = "";
+
+    fetch("/api/comprar", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({nombre: nombre, celular: celular, cantidad: cantidad})
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(data.bloqueado){
+        compraMsg.className = "info";
+        compraMsg.textContent = data.mensaje;
+      } else if(data.success){
+        compraMsg.className = "ok";
+        compraMsg.textContent = "¡Listo! Tus números son: " + data.numeros.join(", ") + " · Total pagado: " + money(data.monto);
+        if(window.confetti){
+          confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors: ["#C9FF6B","#9EDB3E","#FFFFFF"] });
+        }
+        compraForm.reset();
+        cantidadInput.value = 1;
+        updateTotal();
+        cargarEstado();
+      } else {
+        compraMsg.className = "error";
+        compraMsg.textContent = data.mensaje || "No se pudo procesar la compra.";
+      }
+    })
+    .catch(function(){
+      compraMsg.className = "error";
+      compraMsg.textContent = "Ocurrió un error de conexión. Intenta de nuevo.";
+    });
+  });
+
+  // ---------- Buscador de tickets ----------
+  var btnBuscar = document.getElementById("btnBuscar");
+  var buscarResultado = document.getElementById("buscarResultado");
+  btnBuscar.addEventListener("click", function(){
+    var celular = document.getElementById("buscarCelular").value.trim();
+    if(!celular){
+      buscarResultado.textContent = "Ingresa un celular para buscar.";
+      return;
+    }
+    buscarResultado.textContent = "Buscando...";
+    fetch("/api/buscar?celular=" + encodeURIComponent(celular))
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if(data.encontrado){
+          var chips = data.tickets.map(function(t){ return '<span class="num-chip">#'+t.numero+'</span>'; }).join("");
+          buscarResultado.innerHTML = "Tickets encontrados: " + chips;
+        } else {
+          buscarResultado.textContent = "No encontramos tickets con ese celular.";
+        }
+      })
+      .catch(function(){ buscarResultado.textContent = "Ocurrió un error al buscar."; });
+  });
+
+  // ---------- FAQ acordeón ----------
+  document.querySelectorAll(".faq-item").forEach(function(item){
+    var btn = item.querySelector(".faq-q");
+    var answer = item.querySelector(".faq-a");
+    btn.addEventListener("click", function(){
+      var isOpen = item.classList.contains("open");
+      document.querySelectorAll(".faq-item.open").forEach(function(openEl){
+        openEl.classList.remove("open");
+        openEl.querySelector(".faq-a").style.maxHeight = null;
+      });
+      if(!isOpen){
+        item.classList.add("open");
+        answer.style.maxHeight = answer.scrollHeight + "px";
+      }
+    });
+  });
+
+  // ---------- Menú móvil ----------
+  var burger = document.getElementById("burgerBtn");
+  var navLinks = document.getElementById("navLinks");
+  burger.addEventListener("click", function(){ navLinks.classList.toggle("open"); });
+  navLinks.querySelectorAll("a").forEach(function(a){
+    a.addEventListener("click", function(){ navLinks.classList.remove("open"); });
+  });
+
+})();
+</script>
+</body>
+</html>

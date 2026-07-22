@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de prueba — Juega y Gana con Doña Ana</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1A0F3D; --card:#2A185B; --card-soft:#341E6E; --lime:#C9FF6B; --ink:#FFFFFF; --ink-soft:#C7BFE0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);padding:32px 20px;}
+  .wrap{max-width:960px;margin:0 auto;}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:26px;margin-bottom:4px;}
+  .sub{color:var(--ink-soft);font-size:14px;margin-bottom:28px;}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;}
+  @media(max-width:700px){.cards{grid-template-columns:1fr;}}
+  .stat-card{background:var(--card);border-radius:14px;padding:20px;}
+  .stat-card .num{font-family:'Space Grotesk',sans-serif;font-size:28px;color:var(--lime);}
+  .stat-card .label{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+  .panel{background:var(--card);border-radius:14px;padding:24px;margin-bottom:24px;}
+  .panel h2{font-family:'Space Grotesk',sans-serif;font-size:17px;margin-bottom:16px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th,td{padding:10px 12px;text-align:left;}
+  th{background:var(--card-soft);color:var(--lime);font-size:12px;text-transform:uppercase;letter-spacing:.4px;}
+  tr:not(:last-child) td{border-bottom:1px solid rgba(255,255,255,.06);}
+  .table-scroll{overflow-x:auto;max-height:420px;overflow-y:auto;}
+  .origen-tag{padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:600;}
+  .origen-web{background:rgba(201,255,107,.15);color:var(--lime);}
+  .origen-talonario{background:rgba(255,255,255,.1);color:var(--ink-soft);}
+  form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;}
+  @media(max-width:700px){form{grid-template-columns:1fr;}}
+  label{display:block;font-size:12.5px;color:var(--ink-soft);margin-bottom:6px;}
+  input{width:100%;background:var(--bg);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:11px 12px;color:var(--ink);font-size:14px;}
+  button{background:var(--lime);color:#12102B;border:none;border-radius:8px;padding:12px 18px;font-weight:700;font-family:'Space Grotesk',sans-serif;cursor:pointer;}
+  #cargaMsg{margin-top:12px;font-size:13.5px;}
+  #cargaMsg.ok{color:var(--lime);}
+  #cargaMsg.error{color:#FF6B81;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Panel de prueba — Doña Ana</h1>
+  <p class="sub">Vista interna (sandbox). No visible para el público.</p>
+
+  <div class="cards">
+    <div class="stat-card"><div class="num" id="statVendidos">0</div><div class="label">Tickets vendidos</div></div>
+    <div class="stat-card"><div class="num" id="statMeta">100</div><div class="label">Meta de tickets</div></div>
+    <div class="stat-card"><div class="num" id="statPct">0%</div><div class="label">Avance del sorteo</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Carga manual de talonario físico</h2>
+    <form id="cargaForm">
+      <div><label for="c-nombre">Nombre</label><input id="c-nombre" required></div>
+      <div><label for="c-celular">Celular</label><input id="c-celular" required></div>
+      <div><label for="c-cantidad">Cantidad</label><input id="c-cantidad" type="number" min="1" value="1" required></div>
+      <button type="submit">Cargar tickets</button>
+    </form>
+    <div id="cargaMsg"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Tickets vendidos</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>N°</th><th>Nombre</th><th>Celular</th><th>Monto</th><th>Origen</th><th>Fecha</th></tr></thead>
+        <tbody id="ticketsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function money(n){ return "S/ " + Number(n).toFixed(2); }
+
+  function cargarDatos(){
+    fetch("/api/admin/tickets")
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        document.getElementById("statVendidos").textContent = data.vendidos;
+        document.getElementById("statMeta").textContent = data.meta;
+        var pct = data.meta ? Math.round((data.vendidos / data.meta) * 100) : 0;
+        document.getElementById("statPct").textContent = pct + "%";
+
+        var body = document.getElementById("ticketsBody");
+        body.innerHTML = "";
+        data.tickets.forEach(function(t){
+          var tr = document.createElement("tr");
+          var origenClass = t.origen === "talonario" ? "origen-talonario" : "origen-web";
+          tr.innerHTML =
+            "<td>#" + t.numero + "</td>" +
+            "<td>" + t.nombre + "</td>" +
+            "<td>" + t.celular + "</td>" +
+            "<td>" + money(t.monto) + "</td>" +
+            "<td><span class='origen-tag " + origenClass + "'>" + t.origen + "</span></td>" +
+            "<td>" + new Date(t.fecha).toLocaleString("es-PE") + "</td>";
+          body.appendChild(tr);
+        });
+      });
+  }
+
+  cargarDatos();
+  setInterval(cargarDatos, 5000);
+
+  var cargaForm = document.getElementById("cargaForm");
+  var cargaMsg = document.getElementById("cargaMsg");
+  cargaForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var nombre = document.getElementById("c-nombre").value.trim();
+    var celular = document.getElementById("c-celular").value.trim();
+    var cantidad = parseInt(document.getElementById("c-cantidad").value, 10);
+
+    fetch("/api/admin/carga-manual", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({nombre: nombre, celular: celular, cantidad: cantidad})
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      cargaMsg.className = data.success ? "ok" : "error";
+      cargaMsg.textContent = data.success
+        ? "Tickets cargados: " + data.numeros.join(", ")
+        : (data.mensaje || "No se pudo cargar.");
+      if(data.success){
+        cargaForm.reset();
+        document.getElementById("c-cantidad").value = 1;
+        cargarDatos();
+      }
+    })
+    .catch(function(){
+      cargaMsg.className = "error";
+      cargaMsg.textContent = "Error de conexión.";
+    });
+  });
+})();
+</script>
+</body>
+</html>
